@@ -226,27 +226,29 @@ if($communicationPanel)
 	</div>
 	<?
     //TODO
-    $idLead = $ownerInfo['ENTITY_ID'] ?? 0;
-    $duplicatesButtonId = "{$toolbarID}_duplicates" ;
-    ?>
-    <button
-        id="<?=htmlspecialcharsbx($duplicatesButtonId)?>"
-        class="ui-btn ui-btn-light-border ui-btn-icon-duplicates-by-phone-email crm-entity-actions-button-margin-left ui-btn-themes"
-        title="<?=Loc::getMessage('CRM_CHECK_DUPLICATES_BY_PHONE_EMAIL')?>"></button>
-    <script>
-        BX.ready(
-            function(){
-                var duplicatesButton = BX("<?= CUtil::JSEscape($duplicatesButtonId) ?>")
-                if (duplicatesButton) {
-                    BX.bind(duplicatesButton, 'click', function () {
-                        var ghDuplicateChecker = new GHDuplicateChecker(<?=$idLead?>)
-                        ghDuplicateChecker.checker()
-                    })
+    if( $ownerInfo['ENTITY_TYPE_NAME'] == 'LEAD' ){
+        $idLead = $ownerInfo['ENTITY_ID'] ?? 0;
+        $duplicatesButtonId = "{$toolbarID}_duplicates" ;
+        ?>
+        <button
+            id="<?=htmlspecialcharsbx($duplicatesButtonId)?>"
+            class="ui-btn ui-btn-light-border ui-btn-icon-duplicates-by-phone-email crm-entity-actions-button-margin-left ui-btn-themes"
+            title="<?=Loc::getMessage('CRM_CHECK_DUPLICATES_BY_PHONE_EMAIL')?>"></button>
+        <script>
+            BX.ready(
+                function(){
+                    var duplicatesButton = BX("<?= CUtil::JSEscape($duplicatesButtonId) ?>")
+                    if (duplicatesButton) {
+                        BX.bind(duplicatesButton, 'click', function () {
+                            var ghDuplicateChecker = new GHDuplicateChecker(<?=$idLead?>)
+                            ghDuplicateChecker.checker()
+                        })
+                    }
                 }
-            }
-        );
-    </script>
-    <?
+            );
+        </script>
+        <?
+    }
 }
 
 if($enableMoreButton)

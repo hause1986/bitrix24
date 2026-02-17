@@ -8,6 +8,7 @@
 .top.menu_ext.php
 .top_links.menu.php
 404.php
+mysql_debug.sql
 agent_contract/
 ai/
 apconnect/
@@ -42,6 +43,10 @@ index_old.php
 kb/
 knowledge/
 license_restriction.php
+<<<<<<< HEAD
+=======
+log/
+>>>>>>> кнопка только для лидов
 mail/
 market/
 marketing/

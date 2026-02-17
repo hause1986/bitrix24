@@ -94,7 +94,8 @@
 .crm-btn-dropdown-document {
 	margin-left: 12px;
 }
-
+/*TODO*/
 .ui-btn-icon-duplicates-by-phone-email{
+	background-color:red; /*это просто что бы сразу видно было*/
 	--ui-btn-icon: url(images/icon-duplicates.svg);
 }
