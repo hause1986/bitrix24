@@ -1024,22 +1024,102 @@ if(typeof(BX.InterfaceToolBarRestAppMenuItem) === "undefined")
 }
 
 //TODO
-var GHDuplicateChecker = function( idLead ){
-	this.idLead = idLead || 0
+var GHDuplicateChecker = function( object ){
 	this.action = 'ghause:crm.duplicate'
+	this.button = object.button
+	this.idLead = object.data.idLead
 }
 
-GHDuplicateChecker.prototype.checker = function(){
+GHDuplicateChecker.prototype.checker = function() {
 	var method = 'checker'
+	var el = this
 
-	BX.ajax.runComponentAction( this.action, method, {
-		'mode'	: 'class',
-		'data'	: {
-			'idLead': this.idLead
+	if (el.button) {
+		BX.addClass(el.button, 'ui-btn-wait')
+	}
+	BX.ajax.runComponentAction(this.action, method, {
+		'mode': 'class',
+		'data': {
+			'idLead': this.idLead,
 		}
-	}).then(function(response){
-		console.log(response)
-
+	}).then(function(response) {
+		if (el.button) {
+			BX.removeClass(el.button, 'ui-btn-wait')
+		}
+		if (response.status === 'success') {
+			if (response.data && response.data.INFO) {
+				el.popupShowOk(response.data.INFO)
+			} else {
+				el.popupShowErr('Дубликаты не найдены')
+			}
+		}
+		else {
+			el.popupShowErr('Произошла ошибка')
+		}
+	}).catch(function(error) {
+		if (el.button) {
+			BX.removeClass(el.button, 'ui-btn-wait')
+		}
+		el.popupShowErr('Ошибка соединения с сервером')
 	})
+}
+
+GHDuplicateChecker.prototype.popupShowOk = function( data ){
+	//var content = JSON.stringify( data, null, 2 )
+
+	var content = ''
+	for( var val of data ){
+		console.log(val)
+		var ENTITY_NAME = val.ENTITY_ID == 'COMPANY' ? 'Компания' : 'Контакт'
+		content += `<div id="item-resul-duplicate-${val.ELEMENT_ID}">`
+			content += `[${val.ELEMENT_ID}] [${ENTITY_NAME}] [${val.NAME}] [${val.VALUE}]`
+			content += '&nbsp&nbsp'
+			content += '<a href="#">Выбор</a>'
+			content += '&nbsp&nbsp'
+			content += '<a href="#">Отказ</a>'
+		content += '</div>'
+	}
+
+	this.popupShow({
+		'title' 	: 'Результат проверки',
+		'content'	: content,
+		'width'		: 600
+	})
+}
+
+GHDuplicateChecker.prototype.popupShowErr = function( content ){
+	this.popupShow({
+		'title' 	: 'Ошибка',
+		'content'	: content,
+		'width'		: 200,
+	})
+}
+
+GHDuplicateChecker.prototype.popupShow = function( data ) {
+	var popup = new BX.PopupWindow(
+		'duplicate-popup-' + this.idLead,
+		this.button,
+		{
+			content: data.content,
+			titleBar: data.title,
+			closeIcon: true,
+			width: data.width,
+			offsetLeft: 0,
+			offsetTop: 0,
+			angle: true,
+			autoHide: true,
+			buttons: [
+				new BX.PopupWindowButton({
+					text: 'Закрыть',
+					events: {
+						click: function() {
+							this.popupWindow.close();
+						}
+					}
+				})
+			]
+		}
+	)
+	popup.show()
 }
 

@@ -1,7 +1,8 @@
 <?php
 
 use \Bitrix\Main\Engine\Contract\Controllerable;
-use \Bitrix\Crm\LeadTable;
+use \Bitrix\Crm\ContactTable;
+use \Bitrix\Crm\CompanyTable;
 use \Bitrix\Crm\FieldMultiTable;
 
 if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) die();
@@ -63,7 +64,17 @@ class CrmDuplicate extends CBitrixComponent implements Controllerable
             if( !strlen( $v['VALUE'] ) ){
                 continue;
             }
-            $arRes[$v['ELEMENT_ID']][] = $v;
+            if( $v['ENTITY_ID'] == 'CONTACT' ){
+                $obInfoEl = ContactTable::getByID( $v['ELEMENT_ID'] );
+                $resInfoEl = $obInfoEl->fetch();
+                $v['NAME'] = $resInfoEl['FULL_NAME'];
+            }elseif( $v['ENTITY_ID'] == 'COMPANY' ){
+                $obInfoEl = CompanyTable::getByID( $v['ELEMENT_ID'] );
+                $resInfoEl = $obInfoEl->fetch();
+                $v['NAME'] = $resInfoEl['TITLE'];
+            }
+
+            $arRes[] = $v;
         }
         return $arRes;
     }
@@ -75,10 +86,11 @@ class CrmDuplicate extends CBitrixComponent implements Controllerable
             ];
         }
         $arRes['LEAD'] = $this->getFieldMultLead( $idLead );
-        $arRes['INFO'] = $this->getInfo( $arRes['LEAD'] );
+        $arInfo = $this->getInfo( $arRes['LEAD'] );
+        if( !empty( $arInfo ) ){
+            $arRes['INFO'] = $arInfo;
+        }
         return $arRes;
-
-
     }
 
 }

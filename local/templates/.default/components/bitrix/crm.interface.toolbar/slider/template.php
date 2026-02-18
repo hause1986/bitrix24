@@ -238,12 +238,15 @@ if($communicationPanel)
             BX.ready(
                 function(){
                     var duplicatesButton = BX("<?= CUtil::JSEscape($duplicatesButtonId) ?>")
-                    if (duplicatesButton) {
-                        BX.bind(duplicatesButton, 'click', function () {
-                            var ghDuplicateChecker = new GHDuplicateChecker(<?=$idLead?>)
-                            ghDuplicateChecker.checker()
+                    BX.bind(duplicatesButton, 'click', function () {
+                        var ghDuplicateChecker = new GHDuplicateChecker({
+                            'button'    : duplicatesButton,
+                            'data'      : {
+                                'idLead' : <?=$idLead?>,
+                            },
                         })
-                    }
+                        ghDuplicateChecker.checker()
+                    })
                 }
             );
         </script>
