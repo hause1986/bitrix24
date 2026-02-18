@@ -1065,7 +1065,6 @@ GHDuplicateChecker.prototype.checker = function() {
 }
 
 GHDuplicateChecker.prototype.popupShowOk = function( data ){
-	//var content = JSON.stringify( data, null, 2 )
 
 	var content = ''
 	for( var val of data ){

@@ -4,6 +4,8 @@ use \Bitrix\Main\Engine\Contract\Controllerable;
 use \Bitrix\Crm\ContactTable;
 use \Bitrix\Crm\CompanyTable;
 use \Bitrix\Crm\FieldMultiTable;
+use \Bitrix\Crm\EntityRequisite;
+
 
 if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) die();
 
@@ -18,6 +20,48 @@ class CrmDuplicate extends CBitrixComponent implements Controllerable
                 'prefilters' => [],
             ],
         ];
+    }
+
+
+    private function setInnLead( int $idLead, int $inn ){
+        if( !$inn || !$idLead ){
+            return;
+        }
+        $requisite = new \Bitrix\Crm\EntityRequisite();
+        $updateResult = $requisite->update(
+            $idLead,
+            ['RQ_INN' => $inn]
+        );
+        if ($updateResult->isSuccess()) {
+            echo 'EDD';
+        }else{
+            $addResult = $requisite->add([
+                'ENTITY_ID' => $idLead,
+                'ENTITY_TYPE_ID' => \CCrmOwnerType::Lead,
+                'PRESET_ID' => 1,
+                'NAME' => 'Основные реквизиты лида',
+                'ACTIVE' => 'Y',
+                'SORT' => 500,
+                'RQ_INN' => $inn
+            ]);
+            if ($addResult->isSuccess()) {
+                echo 'ADD';
+            }
+        }
+    }
+
+    private function getInnCompaty( int $idCompany ){
+        $requisite = new EntityRequisite();
+        $requisiteList = $requisite->getList([
+            'filter' => [
+                'ENTITY_ID' => $idCompany,
+                'ENTITY_TYPE_ID' => \CCrmOwnerType::Company,
+                'ACTIVE' => 'Y',
+            ],
+            'select' =>[ 'RQ_INN' ],
+        ])->fetch();
+
+        return $requisiteList['RQ_INN'];
     }
 
     private function getFieldMultLead( int $idLead ){
@@ -72,6 +116,7 @@ class CrmDuplicate extends CBitrixComponent implements Controllerable
                 $obInfoEl = CompanyTable::getByID( $v['ELEMENT_ID'] );
                 $resInfoEl = $obInfoEl->fetch();
                 $v['NAME'] = $resInfoEl['TITLE'];
+                $v['INN'] = $this->getInn( $v['ELEMENT_ID'] );
             }
 
             $arRes[] = $v;
@@ -92,5 +137,6 @@ class CrmDuplicate extends CBitrixComponent implements Controllerable
         }
         return $arRes;
     }
+
 
 }
